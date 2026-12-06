@@ -5,14 +5,16 @@ import StudentForm from "@/components/StudentForm";
 import EditStudentForm from "@/components/EditStudentForm";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { LoaderCircle } from "lucide-react";
 
-interface Student {id: number, name: string, email: string, phone: string | null, course: string }
+interface Student { id: number, name: string, email: string, phone: string | null, course: string }
 
 const Page = () => {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const fetchStudents = async () => {
     try {
@@ -39,32 +41,30 @@ const Page = () => {
   };
 
   const handleDelete = async (id: number) => {
-  // const confirmDelete = window.confirm(
-  //   "Are you sure you want to delete this student?"
-  // );
+    try {
+      setDeletingId(id);
 
-  // if (!confirmDelete) return;
+      const response = await fetch(`/api/students?id=${id}`, {
+        method: "DELETE",
+      });
 
-  try {
-    const response = await fetch(`/api/students?id=${id}`, {
-      method: "DELETE",
-    });
+      const result = await response.json();
 
-    const result = await response.json();
+      if (!response.ok) {
+        toast.error(result.message || "Student delete nahi hua");
+        return;
+      }
 
-    if (!response.ok) {
-      toast.error(result.message || "Student delete nahi hua");
-      return;
+      toast.success("Student deleted successfully!");
+
+      fetchStudents();
+    } catch (error) {
+      console.error(error);
+      toast.error("Something went wrong");
+    } finally {
+      setDeletingId(null);
     }
-
-    toast.success("Student deleted successfully!");
-
-    fetchStudents();
-  } catch (error) {
-    console.error(error);
-    toast.error("Something went wrong");
-  }
-};
+  };
 
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-10 sm:px-6">
@@ -185,8 +185,19 @@ const Page = () => {
                             Edit
                           </button>
 
-                          <button className="rounded-md bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-100" onClick={() => handleDelete(student.id)}>
-                            Delete
+                          <button
+                            disabled={deletingId === student.id}
+                            className="flex items-center gap-1.5 rounded-md bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-70"
+                            onClick={() => handleDelete(student.id)}
+                          >
+                            {deletingId === student.id ? (
+                              <>
+                                <LoaderCircle size={14} className="animate-spin" />
+                                Deleting...
+                              </>
+                            ) : (
+                              "Delete"
+                            )}
                           </button>
                         </div>
                       </td>
