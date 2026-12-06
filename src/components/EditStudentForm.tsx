@@ -1,7 +1,9 @@
 
 "use client";
 
+import { useState } from "react";
 import { toast } from "sonner";
+import { LoaderCircle } from "lucide-react";
 
 interface Student {
   id: number;
@@ -17,11 +19,10 @@ interface EditStudentFormProps {
   onStudentUpdated: () => void;
 }
 
-const EditStudentForm = ({
-  student,
-  onClose,
-  onStudentUpdated,
-}: EditStudentFormProps) => {
+const EditStudentForm = ({ student, onClose, onStudentUpdated }: EditStudentFormProps) => {
+
+  const [loading, setLoading] = useState(false);
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -36,6 +37,7 @@ const EditStudentForm = ({
     };
 
     try {
+       setLoading(true);
       const response = await fetch("/api/students", {
         method: "PUT",
         headers: {
@@ -58,7 +60,10 @@ const EditStudentForm = ({
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong");
+    } finally {
+      setLoading(false);
     }
+    
   };
 
   return (
@@ -130,11 +135,19 @@ const EditStudentForm = ({
             Cancel
           </button>
 
-          <button
+            <button
             type="submit"
-            className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+            disabled={loading}
+            className="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            Update Student
+            {loading ? (
+              <>
+                <LoaderCircle size={18} className="animate-spin" />
+                Updating Student...
+              </>
+            ) : (
+              "Update Student"
+            )}
           </button>
         </div>
       </form>

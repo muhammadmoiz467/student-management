@@ -1,6 +1,8 @@
 
 "use client";
+import { useState } from "react";
 import { toast } from "sonner";
+import { LoaderCircle } from "lucide-react";
 
 interface Student {
   id: number;
@@ -17,6 +19,8 @@ interface StudentFormProps {
 }
 
 const StudentForm = ({ onClose, onStudentAdded, students }: StudentFormProps) => {
+
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -40,6 +44,7 @@ const StudentForm = ({ onClose, onStudentAdded, students }: StudentFormProps) =>
     }
 
     try {
+      setLoading(true);
       const response = await fetch("/api/students", {
         method: "POST",
         headers: {
@@ -61,6 +66,8 @@ const StudentForm = ({ onClose, onStudentAdded, students }: StudentFormProps) =>
     } catch (error) {
       console.error(error);
       toast.error("Something went wrong");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -130,6 +137,7 @@ const StudentForm = ({ onClose, onStudentAdded, students }: StudentFormProps) =>
           <button
             type="button"
             onClick={onClose}
+            disabled={loading}
             className="rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
           >
             Cancel
@@ -137,9 +145,17 @@ const StudentForm = ({ onClose, onStudentAdded, students }: StudentFormProps) =>
 
           <button
             type="submit"
-            className="rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+            disabled={loading}
+            className="flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            Save Student
+            {loading ? (
+              <>
+                <LoaderCircle size={18} className="animate-spin" />
+                Adding Student...
+              </>
+            ) : (
+              "Save Student"
+            )}
           </button>
         </div>
       </form>
